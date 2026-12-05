@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(~/.claude/channels/discord/inbox/**)"
+    ],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(rm *)",
+      "Bash(* rm *)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./.claude/**)",
+      "Edit(./**/.lumier.yaml)",
+      "Write(./CLAUDE.md)",
+      "Write(./.claude/**)",
+      "Write(./**/.lumier.yaml)",
+      "Edit(~/.claude/channels/**)",
+      "Write(~/.claude/channels/**)"
+    ]
+  }
+}
