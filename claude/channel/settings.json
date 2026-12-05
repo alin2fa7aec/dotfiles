@@ -11,11 +11,7 @@
       "Edit(./CLAUDE.md)",
       "Edit(./.claude/**)",
       "Edit(./**/.lumier.yaml)",
-      "Write(./CLAUDE.md)",
-      "Write(./.claude/**)",
-      "Write(./**/.lumier.yaml)",
-      "Edit(~/.claude/channels/**)",
-      "Write(~/.claude/channels/**)"
+      "Edit(~/.claude/channels/**)"
     ]
   }
 }
