@@ -51,6 +51,7 @@
     "refreshInterval": 60
   },
   "strictKnownMarketplaces": [
+    { "source": "github", "repo": "anthropics/claude-plugins-official" },
     { "source": "github", "repo": "InterfaceX-co-jp/genshijin" },
     { "source": "github", "repo": "nanaism/yomiyasu" }
   ],
