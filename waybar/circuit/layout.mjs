@@ -32,20 +32,21 @@ const edgeLanes = [{ path: [[0, 0], [0, 27]] }, { path: [[51, 0], [51, 27]] }];
 export const modules = {
   overview: {
     selector: "#custom-overview",
-    h: 54,
-    box: [20, 18, 28],
+    // The box sits low enough to keep clear of the close button at the top right of a maximized window, which the bar covers
+    h: 86,
+    box: [20, 50, 28],
     traces: [
       // Two lines exiting through the top of the screen
       { path: [pin("top", 30), [30, 0]] },
       { path: [pin("top", 38), [38, 0]] },
       // Exits through the left edge and, on the left monitor, enters the clock ring's north point
-      { path: [pin("left", 24), [8, 24], [8, 4], [0, 4]] },
+      { path: [pin("left", 56), [8, 56], [8, 4], [0, 4]] },
       // To the first workspace
-      { path: [pin("bottom", 24), [24, 49], [20, 49], [20, 53]] },
+      { path: [pin("bottom", 24), [24, 81], [20, 81], [20, 85]] },
       // Down the left edge to cpu
-      { path: [pin("left", 40), [0, 40], [0, 53]] },
+      { path: [pin("left", 72), [0, 72], [0, 85]] },
       // Down the right edge to memory
-      { path: [pin("right", 30), [51, 30], [51, 53]] },
+      { path: [pin("right", 62), [51, 62], [51, 85]] },
     ],
   },
 
@@ -211,17 +212,17 @@ export const tray = { left: 18, right: 47 };
 // The clock ring at the top right of the left monitor. Its size, center and radius are written to wires.json, and the program that draws the clock reads them from there.
 // The window's right edge touches the vertical bar's left edge, so the line exiting left of overview comes straight in
 export const ring = {
-  w: 222,
-  h: 212,
-  cx: 135,
-  cy: 87,
-  r: 75,
+  w: 262,
+  h: 252,
+  cx: 155,
+  cy: 107,
+  r: 95,
   traces: [
     // Comes from overview and enters the north point at the top, where no spectrum is drawn
-    { path: [[221, 4], [135, 4], pin("n")] },
+    { path: [[261, 4], [155, 4], pin("n")] },
     // Exits left, turns down, and fades out as it extends downward
-    { path: [pin("w"), [20, 87], [20, 211]], fade: true },
-    { path: [pin("s"), [135, 211]], fade: true },
+    { path: [pin("w"), [20, 107], [20, 251]], fade: true },
+    { path: [pin("s"), [155, 251]], fade: true },
   ],
 };
 
