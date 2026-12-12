@@ -539,12 +539,14 @@ function drawRing(t) {
   }
   cx.stroke();
   const now = new Date();
-  cx.font = "52px 'Moralerspace Argon HW', monospace";
+  // The font size is 0.7 of the radius, as in the program that draws the clock
+  const size = ring.r * 0.7;
+  cx.font = size + "px 'Moralerspace Argon HW', monospace";
   cx.textAlign = "center";
   cx.textBaseline = "middle";
-  const half = 52 * 0.25;
+  const half = size * 0.25;
   [[String(now.getHours()).padStart(2, "0"), C.fg1, -half, -0.42], [String(now.getMinutes()).padStart(2, "0"), C.cyan, half, 0.42]].forEach(([s, col, ox, oy]) => {
-    const x = ring.cx + ox, y = ring.cy + oy * 52;
+    const x = ring.cx + ox, y = ring.cy + oy * size;
     cx.fillStyle = "rgba(0,0,0,0.6)";
     cx.fillText(s, x, y + 1);
     cx.fillStyle = col;
