@@ -18,7 +18,8 @@
     "tooltip-format": "{used:0.1f} / {total:0.1f} GiB"
   },
   "idle_inhibitor": {
-    // activated means sleep is being inhibited
+    // activated means sleep is being inhibited. It is on whenever waybar starts; click to let the screen sleep
+    "start-activated": true,
     "format": "{icon}",
     "format-icons": {
       "activated": "󰅶",
