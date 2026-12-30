@@ -13,5 +13,8 @@
       "Edit(./**/.lumier.yaml)",
       "Edit(~/.claude/channels/**)"
     ]
+  },
+  "enabledPlugins": {
+    "discord@claude-plugins-official": true
   }
 }
