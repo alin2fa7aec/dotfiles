@@ -18,6 +18,7 @@ If the repository root has `.jj`, operate with jj instead of git. The same appli
 - Commit with `jj commit -m` or `jj describe -m`. jj tracks new files automatically, so `git add` is not needed.
 - Use git only for operations jj cannot express, and tell the user why.
 - In a colocated repository, git always sees a detached HEAD. This is jj's normal state, so do not treat it as an anomaly or go back to a branch with `git checkout` or `git switch`. The equivalent of a branch is a jj bookmark; check them with `jj bookmark list`.
+- Committing does not move bookmarks. After `jj commit`, move the bookmark to the new commit with `jj bookmark move <name> --to @-`, or a push leaves the commit out.
 
 # Japanese writing
 
