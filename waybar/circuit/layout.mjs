@@ -26,27 +26,38 @@ const below = (at) => ({ below: at });
 // The two lines on the left and right edges of the bar that pass straight through the workspaces
 const edgeLanes = [{ path: [[0, 0], [0, 27]] }, { path: [[51, 0], [51, 27]] }];
 
-// box is [left, top, side length]. h is the module height.
+// box is [left, top, side length], left out for a module with only wiring. h is the module height.
 // A trace's path is a list of contact points or [x, y] points. Lines with fade fade out along their last segment.
 // Boxes zigzag left and right, so left-leaning boxes connect through the open space left of a right box, and right-leaning boxes through the space right of a left box
 export const modules = {
-  overview: {
-    selector: "#custom-overview",
-    // The box sits low enough to keep clear of the close button at the top right of a maximized window, which the bar covers
-    h: 86,
-    box: [20, 50, 28],
+  // Only wiring, on a separate bar that lets clicks through to the close button of the window below.
+  // h must equal margin-top of the bars with the boxes in waybar/config.jsonc
+  overviewLead: {
+    selector: "#custom-overview-lead",
+    h: 46,
     traces: [
       // Two lines exiting through the top of the screen
+      { path: [[30, 45], [30, 0]] },
+      { path: [[38, 45], [38, 0]] },
+      // Exits through the left edge and, on the left monitor, enters the clock ring's north point
+      { path: [[8, 45], [8, 4], [0, 4]] },
+    ],
+  },
+  // The whole module is clickable, so keep the space around the box small
+  overview: {
+    selector: "#custom-overview",
+    h: 40,
+    box: [20, 4, 28],
+    traces: [
       { path: [pin("top", 30), [30, 0]] },
       { path: [pin("top", 38), [38, 0]] },
-      // Exits through the left edge and, on the left monitor, enters the clock ring's north point
-      { path: [pin("left", 56), [8, 56], [8, 4], [0, 4]] },
+      { path: [pin("left", 10), [8, 10], [8, 0]] },
       // To the first workspace
-      { path: [pin("bottom", 24), [24, 81], [20, 81], [20, 85]] },
+      { path: [pin("bottom", 24), [24, 35], [20, 35], [20, 39]] },
       // Down the left edge to cpu
-      { path: [pin("left", 72), [0, 72], [0, 85]] },
+      { path: [pin("left", 26), [0, 26], [0, 39]] },
       // Down the right edge to memory
-      { path: [pin("right", 62), [51, 62], [51, 85]] },
+      { path: [pin("right", 16), [51, 16], [51, 39]] },
     ],
   },
 
@@ -228,6 +239,7 @@ export const ring = {
 
 // Pairs of modules that can be stacked vertically. Checks that line positions match at the upper one's bottom and the lower one's top
 export const stacks = [
+  ["overviewLead", "overview"],
   ["overview", "ws1"],
   ["overview", "ws1Last"],
   ["ws1", "ws2"],

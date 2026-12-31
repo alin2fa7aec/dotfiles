@@ -1,5 +1,10 @@
 // Per-module settings included from each bar in config.jsonc
 {
+  // Only the wiring above the overview box, drawn by style.css. waybar hides a module whose text is empty, so use a space
+  "custom/overview-lead": {
+    "format": " ",
+    "tooltip": false
+  },
   // Click to toggle niri's overview, for rearranging windows with the mouse alone
   "custom/overview": {
     "format": "󱒆",

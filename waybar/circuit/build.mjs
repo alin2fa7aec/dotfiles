@@ -155,7 +155,7 @@ function checkModule(name, mod, traces) {
       let near;
       if (mod.r) {
         near = Math.hypot(p.x + 0.5 - mod.cx, p.y + 0.5 - mod.cy) < mod.r + L.CLEARANCE;
-      } else {
+      } else if (mod.box) {
         const [bx, by, s] = mod.box;
         near = p.x > bx - 1 - L.CLEARANCE && p.x < bx + s + L.CLEARANCE && p.y > by - 1 - L.CLEARANCE && p.y < by + s + L.CLEARANCE;
       }
@@ -210,10 +210,10 @@ for (const [upper, lower] of L.stacks) {
 }
 // The bar's leftmost column is also used as a vertical lane, so only line ends finishing horizontally at x=0 cross over to the clock ring
 {
-  const ends = new Set(built.overview.flatMap((t) => [t.pixels[0], t.pixels[t.pixels.length - 1]]));
-  const a = crossings(built.overview, (p) => p.x === 0 && ends.has(p) && p.d[1] === 0, false);
+  const ends = new Set(built.overviewLead.flatMap((t) => [t.pixels[0], t.pixels[t.pixels.length - 1]]));
+  const a = crossings(built.overviewLead, (p) => p.x === 0 && ends.has(p) && p.d[1] === 0, false);
   const b = crossings(ringTraces, (p) => p.x === L.ring.w - 1, false);
-  if (a.join() !== b.join()) fail("overview -> clock ring", `line positions at the boundary do not match (bar [${a}], clock [${b}])`);
+  if (a.join() !== b.join()) fail("overviewLead -> clock ring", `line positions at the boundary do not match (bar [${a}], clock [${b}])`);
 }
 
 // ---- CSS ----
@@ -229,6 +229,11 @@ const FADES = {
 
 // A module's background layers. From top to bottom: box border, lines, box fill
 function layers(mod, traces) {
+  const wires = traces.flatMap((t) => {
+    const rs = runs(t.pixels);
+    return rs.map((r, i) => ({ ...r, img: t.fade && i === rs.length - 1 ? FADES[r.d.join()] : null }));
+  });
+  if (!mod.box) return { edges: [], wires, glass: null };
   const [bx, by, s] = mod.box;
   const edges = [
     { x: bx, y: by, w: s, h: 1 },
@@ -236,16 +241,13 @@ function layers(mod, traces) {
     { x: bx, y: by, w: 1, h: s },
     { x: bx + s - 1, y: by, w: 1, h: s },
   ];
-  const wires = traces.flatMap((t) => {
-    const rs = runs(t.pixels);
-    return rs.map((r, i) => ({ ...r, img: t.fade && i === rs.length - 1 ? FADES[r.d.join()] : null }));
-  });
   return { edges, wires, glass: { x: bx, y: by, w: s, h: s } };
 }
 
 const HIDDEN = { x: -5, y: -5, w: 1, h: 1 };
 
 function boxDecls(mod) {
+  if (!mod.box) return ["padding: 0;", `min-height: ${px(mod.h)};`];
   const [bx, by, s] = mod.box;
   return [`padding: ${px(by)} ${px(L.BAR_WIDTH - bx - s)} ${px(mod.h - by - s)} ${px(bx)};`, `min-height: ${px(s)};`];
 }
@@ -271,8 +273,9 @@ const workspaceNames = Object.keys(L.modules).filter((n) => n.startsWith("ws"));
 for (const [name, mod] of Object.entries(L.modules)) {
   if (workspaceNames.includes(name)) continue;
   const l = layers(mod, built[name]);
-  const list = [...l.edges, ...l.wires, l.glass];
-  const imgs = [...l.edges.map(() => solid("@edge")), ...l.wires.map((w) => w.img ?? solid("@wire")), solid("@glass")];
+  const glass = l.glass ? [l.glass] : [];
+  const list = [...l.edges, ...l.wires, ...glass];
+  const imgs = [...l.edges.map(() => solid("@edge")), ...l.wires.map((w) => w.img ?? solid("@wire")), ...glass.map(() => solid("@glass"))];
   css.push(rule(mod.selector, [...boxDecls(mod), ...images(imgs), ...geometry(list)]));
 }
 
@@ -417,6 +420,7 @@ ${css}
 <canvas id="ring"></canvas>
 <window id="waybar" class="right">
 <div class="ml">
+<div id="custom-overview-lead"></div>
 <div id="custom-overview">󱒆</div>
 <div id="workspaces"></div>
 <div id="cpu">\n7</div>
@@ -434,6 +438,7 @@ ${css}
 <div class="monitor k4">
 <window id="waybar" class="left">
 <div class="ml">
+<div id="custom-overview-lead"></div>
 <div id="custom-overview">󱒆</div>
 <div id="workspaces"></div>
 <div id="cpu">\n7</div>
