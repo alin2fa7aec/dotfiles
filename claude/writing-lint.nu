@@ -23,6 +23,12 @@ const UNITS = 'mm|cm|km|m|px|pt|em|rem|dB|Hz|kHz|MHz|GHz|ms|us|ns|s|sec|min|byte
 # Latin abbreviations that attach to Japanese as a suffix to form one word (the G in 「営業G」). Add new ones here when you use them.
 const ABBREV_SUFFIXES = 'G'
 
+# Japanese words that take a single Latin letter as a prefix to form one word (the 相 in 「A相」). No space is required between them.
+const LATIN_PREFIXED = '相'
+
+# Colloquial words and what to write instead. Add new words to that file. Without it, words are not checked.
+const WORDS_FILE = path self writing-lint-words.toml
+
 # Katakana words whose trailing long vowel is often dropped. Not exhaustive.
 const LONG_VOWEL = 'ユーザ|サーバ|エンコーダ|デコーダ|パラメータ|コンピュータ|フォルダ|ブラウザ|プリンタ|コントローラ|スキャナ|ドライバ|マネージャ|レイヤ|フィルタ|バッファ|コンパイラ|エディタ|ヘッダ|ポインタ|イテレータ|メンバ|モニタ|プロセッサ|コンバータ|アダプタ'
 
@@ -150,8 +156,9 @@ def lint-text [content: string, mode: string, ext: string]: nothing -> table {
     "text" => (text-records $content)
     _ => (error make {msg: $"unknown mode: ($mode)"})
   }
+  let words = if ($WORDS_FILE | path exists) { open $WORDS_FILE | get word } else { [] }
   [
-    ($records | each {|r| inline-findings $r } | flatten)
+    ($records | each {|r| inline-findings $r $words } | flatten)
     (wrap-findings $records $mode)
     (if $mode == "md" { bold-findings $records } else { [] })
   ]
@@ -289,14 +296,16 @@ def text-records [content: string]: nothing -> table {
   }
 }
 
-# Check the rules that can be judged within one line (symbols, punctuation, long-vowel, spacing).
-def inline-findings [r: record]: nothing -> list {
+# Check the rules that can be judged within one line (symbols, punctuation, long-vowel, written language, spacing).
+def inline-findings [r: record, words: list]: nothing -> list {
   let t = $r.text
   if not ($t =~ $JA) {
     return []
   }
   # Treat abbreviations in ABBREV_SUFFIXES as part of the Japanese.
-  let spaced = $t | str replace -ra $"\(($JA)\)\(?:($ABBREV_SUFFIXES)\)\(?![A-Za-z0-9]\)" '${1}ア'
+  let spaced = $t
+    | str replace -ra $"\(($JA)\)\(?:($ABBREV_SUFFIXES)\)\(?![A-Za-z0-9]\)" '${1}ア'
+    | str replace -ra $"\(?<![A-Za-z0-9]\)[A-Z]\(?=\(?:($LATIN_PREFIXED)\)\)" 'ア'
   # A single character in corner brackets, like 「，」, is considered a mention of the symbol itself.
   let quoted = $t | str replace -ra '「.」' '「」'
   [
@@ -310,6 +319,12 @@ def inline-findings [r: record]: nothing -> list {
     ($t | parse -r $"\(\(?<!\\p{Katakana}\)\(?:($LONG_VOWEL)\)\(?![ー\\p{Katakana}]\)\)" | get capture0 | uniq | each {|w|
       finding $r 長音 $"add the trailing long vowel: ($w) -> ($w)ー"
     })
+    # A word in corner brackets is considered a mention of the word itself.
+    ($words | each {|w|
+      $t | str replace -ra '「[^」]*」' '「」' | parse -r $"\(($w.pattern)\)" | get capture0 | uniq | each {|m|
+        finding $r 書き言葉 $"write 「($w.write)」 instead: ($m)"
+      }
+    } | flatten)
     ($spaced | parse -r $"\(($JA)\(?:[0-9.]*[A-Za-z`]+|[0-9.]+%\)\)" | get capture0 | each {|s|
       finding $r スペース $"put a half-width space between Japanese and an English word: ($s)"
     })

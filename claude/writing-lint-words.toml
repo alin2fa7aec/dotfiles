@@ -1,0 +1,13 @@
+# Words not used in written documents, and what to write instead.
+# writing-lint.nu reads this file and reports each match of pattern as [書き言葉].
+#
+# pattern  Regex that covers the conjugated forms. Exclude matches inside other words (such as the 要 of 必要) with a lookbehind.
+# write    The word to use instead, shown in the message.
+
+[[word]]
+pattern = '(?<!\p{Han})要(?:る|り|ら|れ|っ)'
+write = "必要"
+
+[[word]]
+pattern = '(?<!\p{Han})在(?:る|り(?!方)|ら|れ|っ)'
+write = "存在する"
