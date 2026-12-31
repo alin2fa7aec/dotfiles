@@ -19,6 +19,9 @@
       "Edit(**/.git/hooks/**)",
       "Edit(**/.git/config)",
       "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -r -f *)",
+      "Bash(rm -f -r *)",
       "Bash(git reset --hard *)"
     ],
     "disableBypassPermissionsMode": "disable"
