@@ -12,6 +12,9 @@
   ;; Mouse buttons are remapped too, so grab mice as well as keyboards. Movement and the wheel pass through
   ;; keyboard-mice only grabs mice built into keyboards; standalone mice need any
   linux-device-detect-mode any
+  ;; Mouse layer: keep the acceleration when the direction changes mid-move, and move smoothly on diagonals
+  movemouse-inherit-accel-state yes
+  movemouse-smooth-diagonals yes
 )
 
 ;; ---- Codes for JIS-specific keys (evdev key codes: linux/input-event-codes.h) ----
@@ -23,13 +26,31 @@
 
 (defsrc)
 
+;; Speed steps 2 to 4 of horizontal scrolling (pressed from @mw-l / @mw-r)
+(defvirtualkeys
+  v-mw-l2 (mwheel-left  16 30)
+  v-mw-l3 (mwheel-left  16 50)
+  v-mw-l4 (mwheel-left  16 80)
+  v-mw-r2 (mwheel-right 16 30)
+  v-mw-r3 (mwheel-right 16 50)
+  v-mw-r4 (mwheel-right 16 80)
+)
+
 ;; ============================================================
 ;; Aliases
 ;; ============================================================
 (defalias
   ;; ---- Layer switching ----
-  mh (tap-hold-press 200 200 muhenkan (layer-while-held muhenkan-layer))
-  hk (tap-hold-press 200 200 henkan (layer-while-held henkan-layer))
+  ;; Holding one of Muhenkan / Henkan enters its layer, and holding both enters the mouse layer, whichever is pressed first.
+  ;; mouse-layer is in the conditions too, so that releasing and pressing one of them again stays in the mouse layer.
+  mh-hold (switch
+    ((or (layer henkan-layer) (layer mouse-layer))) (layer-while-held mouse-layer) break
+    () (layer-while-held muhenkan-layer) break)
+  hk-hold (switch
+    ((or (layer muhenkan-layer) (layer mouse-layer))) (layer-while-held mouse-layer) break
+    () (layer-while-held henkan-layer) break)
+  mh (tap-hold-press 200 200 muhenkan @mh-hold)
+  hk (tap-hold-press 200 200 henkan @hk-hold)
 
   ;; ---- leader ----
   ;; Tap to add Meta to the next key pressed (to type niri's Mod+key without holding Mod).
@@ -75,6 +96,39 @@
   edit-w C-S-yen
   ;; Meta+V (clipboard history: pick from cliphist with fuzzel in niri)
   clip M-v
+
+  ;; ---- Mouse layer ----
+  ;; Movement arguments: interval (ms), time to reach top speed (ms), minimum and maximum distance per step (px)
+  ;; The minimum is 2 so that it still moves 1px when halved by @ms-slow.
+  ms-u (movemouse-accel-up    8 1200 2 8)
+  ms-d (movemouse-accel-down  8 1200 2 8)
+  ms-l (movemouse-accel-left  8 1200 2 8)
+  ms-r (movemouse-accel-right 8 1200 2 8)
+  ms-slow (movemouse-speed 50)
+  ;; Vertical scroll arguments: initial speed, top speed, acceleration factor, deceleration factor after release
+  mw-u (mwheel-accel-up    6 60 1.05 0.93)
+  mw-d (mwheel-accel-down  6 60 1.05 0.93)
+  ;; Horizontal scroll arguments: interval (ms), amount per step (120 is one wheel notch)
+  ;; mwheel-accel-left / right stay slow whatever the speed values, so step through constant-speed mwheel-left / right instead.
+  ;; At 250ms, 500ms and 1000ms of holding, a virtual key overrides the scroll with a faster one. The numbers in macro are the waits from the previous step.
+  mw-l (multi
+         (mwheel-left 16 12)
+         (macro-release-cancel
+           250 (on-press press-virtualkey v-mw-l2)
+           250 (on-press press-virtualkey v-mw-l3)
+           500 (on-press press-virtualkey v-mw-l4))
+         (on-release release-virtualkey v-mw-l2)
+         (on-release release-virtualkey v-mw-l3)
+         (on-release release-virtualkey v-mw-l4))
+  mw-r (multi
+         (mwheel-right 16 12)
+         (macro-release-cancel
+           250 (on-press press-virtualkey v-mw-r2)
+           250 (on-press press-virtualkey v-mw-r3)
+           500 (on-press press-virtualkey v-mw-r4))
+         (on-release release-virtualkey v-mw-r2)
+         (on-release release-virtualkey v-mw-r3)
+         (on-release release-virtualkey v-mw-r4))
 )
 
 ;; ============================================================
@@ -154,4 +208,28 @@
   z    9
 
   spc  min            ;; JIS: - / Shift: =
+)
+
+;; ============================================================
+;; Mouse layer (while both Muhenkan and Henkan are held)
+;; ============================================================
+;; The right-hand directions match the Muhenkan layer (arrows -> movement, PgUp / PgDn -> vertical scroll, line start / end -> horizontal scroll)
+(deflayermap (mouse-layer)
+  ;; Movement
+  j    @ms-l
+  k    @ms-d
+  l    @ms-r
+  i    @ms-u
+  a    @ms-slow       ;; slow while held
+
+  ;; Scroll
+  o    @mw-u
+  .    @mw-d
+  u    @mw-l
+  m    @mw-r
+
+  ;; Click (hold and move to drag)
+  f    mlft
+  d    mrgt
+  s    mmid
 )
